@@ -1,0 +1,255 @@
+﻿import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import "./starfield.css";
+
+const API_BASE = "http://127.0.0.1:4000";
+const SAVE_INTERVAL_MS = 1_000;      // 10초 자동 저장
+
+const RATE_PER_DAY = 3;               // 하루 기본 충전량
+const MS_PER_DAY   = 24 * 60 * 60 * 1000;
+const RATE_PER_MS  = RATE_PER_DAY / MS_PER_DAY;
+const MULT_PER_FRIEND = 1.2;          // 친구 1명당 ×1.2배
+
+// 랜덤 코드 생성 (예: GOD-ABCD-1234)
+function makeCode(){
+  const seg = () => Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4).padEnd(4,"0");
+  return `GOD-${seg()}-${seg()}`;
+}
+
+export default function App(){
+  // 내 코드: 최초 1회 생성 후 localStorage 보관
+  const [myCode] = useState(()=>{
+    const saved = localStorage.getItem("myCode");
+    if (saved) return saved;
+    const c = makeCode();
+    localStorage.setItem("myCode", c);
+    return c;
+  });
+
+  // 표시/계산
+  const [holdings, setHoldings] = useState(0);   // 8자리 표시
+  const realValRef = useRef(0);                  // 내부 실수값
+  const lastTsRef  = useRef(Date.now());
+  const [mining, setMining] = useState(false);   // 채굴 시작 여부
+
+  const [participants, setParticipants] = useState(0); // 친구 수
+  const power = useMemo(()=> Math.pow(MULT_PER_FRIEND, participants), [participants]); // 1.2^n
+
+  // 카운트다운(6시간)
+  const [endAt, setEndAt] = useState(()=> Date.now() + 1000*60*60*6);
+  const [left, setLeft]   = useState(endAt - Date.now());
+  useEffect(()=>{
+    const id = setInterval(()=> setLeft(Math.max(0, endAt - Date.now())), 1000);
+    return ()=>clearInterval(id);
+  },[endAt]);
+  const hh = String(Math.floor(left/36e5)).padStart(2,"0");
+  const mm = String(Math.floor((left%36e5)/6e4)).padStart(2,"0");
+  const ss = String(Math.floor((left%6e4)/1000)).padStart(2,"0");
+
+  // 채굴 루프 (시작 후 초당 갱신, 친구 수에 비례)
+  useEffect(()=>{
+    if(!mining) return;
+    lastTsRef.current = Date.now();
+    const id = setInterval(()=>{
+      const now = Date.now();
+      const dt  = now - lastTsRef.current;
+      lastTsRef.current = now;
+      realValRef.current += dt * RATE_PER_MS * power;
+      setHoldings(+realValRef.current.toFixed(8)); // 표시 8자리
+    }, 1000);
+    return ()=>clearInterval(id);
+  }, [mining, power]);
+
+  // === orbit 진행: 24h에 1회전 → 완료 시 녹색선 숨김, 빨간 점만 ===
+  const [orbitStart, setOrbitStart] = useState(null);
+  const [progress, setProgress] = useState(0);     // 0..1
+  const [finished, setFinished] = useState(false);
+
+  useEffect(()=>{
+    if(!mining) return;
+    setOrbitStart(Date.now());
+    setFinished(false);
+    setProgress(0);
+
+    const id = setInterval(()=>{
+      const now = Date.now();
+      if (!finished && orbitStart){
+        const p = Math.min(1, (now - orbitStart) / MS_PER_DAY);
+        setProgress(p);
+        if (p >= 1){ setFinished(true); }
+      }
+    }, 1000);
+    return ()=>clearInterval(id);
+  }, [mining, orbitStart, finished]);
+
+  const startMining = useCallback(()=> setMining(true), []);
+
+  // 소개 친구 코드 → 저장 시 친구 수 +1
+  const [refCode, setRefCode] = useState("");
+  const [savedRef, setSavedRef] = useState("");
+  const saveRef = useCallback(()=>{
+    const v = refCode.trim();
+    if(!v) return;
+    setSavedRef(v);
+    setParticipants(n => n + 1);
+  }, [refCode]);
+
+  // === 저장 함수 (현재 코인/상태) ===
+  const statusText = mining ? "채굴중" : "휴식중";
+  const saveToServer = useCallback(async ()=>{
+    try{
+      await fetch(`${API_BASE}/me`,{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ code: myCode, coins: realValRef.current, status: statusText })
+      });
+    }catch(e){ /* 로컬 테스트: 실패시 조용히 무시 */ }
+  }, [myCode, statusText]);
+
+  // === 10초마다 자동 저장(채굴 중일 때만) ===
+  useEffect(() => {
+    if (!mining) return;
+
+    const tick = () => { // 탭 안보이면 스킵
+      saveToServer();
+    };
+
+    tick(); // 즉시 1회
+    const id = setInterval(tick, SAVE_INTERVAL_MS);
+    };
+  }, [mining, saveToServer]);
+
+  // 진행 원/점 렌더 수치
+  const R  = 80;              // 반지름(px) — CSS와 맞춤
+  const CX = 80, CY = 80;
+  const CIRC = 2 * Math.PI * (R - 2);
+  const angleDeg = progress * 360;
+
+  return (
+    <div className="galaxy-bg star-gradient page">
+      <div className="card">
+        {/* 로고+글자 묶음 + 진행원/시계점 */}
+        <div className="logo-wrap logo-orbit">
+          <div className="logo-stack">
+            <img
+              className="logo"
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="GOD LOGO"
+              onError={(e)=>{e.currentTarget.style.display='none';}}
+            />
+            <div className="god-title">GOD COIN</div>
+          </div>
+
+          {/* 기본 금색 링 */}
+          <div className="logo-ring" aria-hidden="true"></div>
+
+          {/* 녹색 진행선(SVG) — 완료되면 숨김 */}
+          {!finished && (
+            <svg className="orbit-svg" width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+              <circle
+                cx={CX} cy={CY} r={R-2}
+                className="orbit-progress"
+                strokeDasharray={CIRC}
+                strokeDashoffset={CIRC * (1 - progress)}
+                transform={`rotate(-90 ${CX} ${CY})`} />
+            </svg>
+          )}
+
+          {/* 시계 점 — 완료 시 빨간점 */}
+          <div
+            className={`logo-hand ${finished ? "is-finished": ""}`}
+            aria-hidden="true"
+            style={{ transform: `translate(-50%, calc(-50% + 4px)) rotate(${angleDeg}deg)` }}
+          >
+            <span className={`hand-dot ${finished ? "dot-red" : "dot-gold"}`}></span>
+          </div>
+        </div>
+
+        {/* 상단 큰 숫자: 코인 갯수 + GOD 단위 */}
+        <div style={{marginTop:10}}>
+          <div style={{fontSize:14, opacity:.9, marginBottom:4}}>코인 갯수</div>
+          <div className="kv">
+            {holdings.toFixed(8)}<span className="unit"> GOD</span>
+          </div>
+        </div>
+
+        {/* === 내 코드 + 복사 === */}
+        <div className="codebox" style={{marginTop:10}}>
+          <div className="code-left">
+            <div className="code-title">내 코드</div>
+            <div className="code-value">{myCode}</div>
+          </div>
+          <CopyButton text={myCode} />
+        </div>
+
+        <hr/>
+
+        {/* 통계 */}
+        <div className="stats">
+          <div className="stat">
+            <div className="label">내 보유량</div>
+            <div className="val">{holdings.toFixed(8)}<span className="unit"> GOD</span></div>
+          </div>
+
+          <div className="stat">
+            <div className="label">참여자 수</div>
+            <div className="val">{participants}</div>
+          </div>
+
+          <div className="stat">
+            <div className="label">채굴 배수</div>
+            <div className="val">×{power.toFixed(2)}</div>
+          </div>
+
+          <div className="stat">
+            <div className="label">남은 시간</div>
+            <div className="val">{hh}:{mm}:{ss}</div>
+          </div>
+        </div>
+
+        {/* 남은시간 밑: 채굴 시작 */}
+        <div style={{marginTop:10}}>
+          <button className="btn btn-primary" style={{width:"100%"}} onClick={startMining} disabled={mining}>
+            {mining ? "채굴 중" : "채굴 시작"}
+          </button>
+        </div>
+
+        <hr/>
+
+        {/* 소개친구 코드 (저장 = 친구 추가 – 로컬만) */}
+        <div>
+          <div style={{fontWeight:700, marginBottom:6}}>소개친구 코드 넣기</div>
+          <div className="row">
+            <label style={{gridColumn:"1 / span 2"}}>
+              <input
+                placeholder="예: GOD-ABCD-1234"
+                value={refCode}
+                onChange={e=>setRefCode(e.target.value)}
+              />
+            </label>
+          </div>
+          <button className="btn btn-secondary" style={{width:"100%", marginTop:8}} onClick={saveRef}>
+            코드 저장 (친구 추가)
+          </button>
+          {savedRef && <div className="meta" style={{marginTop:8}}>저장됨: {savedRef}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CopyButton({ text }){
+  const [copied, setCopied] = useState(false);
+  const onCopy = useCallback(async ()=>{
+    try{
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta);
+        ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      }
+      setCopied(true); setTimeout(()=>setCopied(false), 1200);
+    }catch(e){ alert("복사 실패: " + (e?.message || e)); }
+  }, [text]);
+  return <button className="btn btn-ghost" onClick={onCopy}>{copied ? "복사됨!" : "복사"}</button>;
+}
+

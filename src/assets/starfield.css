@@ -1,0 +1,28 @@
+﻿* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; }
+body { background: radial-gradient(ellipse at top, #0a0a0a 0%, #000 60%); color: #eee; }
+.screen { min-height: 100%; display: grid; place-items: center; padding: 20px; }
+.glass {
+  width: min(520px, 92vw);
+  padding: 28px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+  text-align: center;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: 0.3px; }
+p { margin: 0 0 18px; color: #bbb; }
+.card { display: grid; gap: 12px; margin: 12px 0 18px; }
+.btn {
+  display: block;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: #111;
+  background: #ffd54a;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.btn:hover { filter: brightness(0.95); }
+small { color: #888; }

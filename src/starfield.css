@@ -1,0 +1,98 @@
+:root {
+  --bg-overlay: rgba(0,0,0,0.55);
+  --gold: #f4c84a;
+  --card:#111422;
+  --ink:#e9f1ff;
+  --violet:#6b5cff;
+  --violet-d:#4a3dff;
+  --orange:#ffac33;
+  --orange-d:#ff8a00;
+}
+html,body,#root{height:100%}
+
+/* 배경 */
+.galaxy-bg{ min-height:100vh; background-image:url("/space.jpg"); background-size:cover; background-position:center; background-attachment:fixed; }
+.star-gradient{ min-height:100vh; position:relative; background:
+  radial-gradient(circle at 20% 20%, #1f2a44, transparent 40%),
+  radial-gradient(circle at 80% 30%, #2a1f44, transparent 45%),
+  radial-gradient(circle at 50% 80%, #0e223a, transparent 40%),
+  linear-gradient(180deg, #05070d, #0a0f1a 60%, #02040a);
+}
+.star-gradient::before{ content:""; position:absolute; inset:0; opacity:.6; pointer-events:none; background-image:
+  radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.7), transparent),
+  radial-gradient(1px 1px at 30% 40%, rgba(255,255,255,.6), transparent),
+  radial-gradient(1px 1px at 70% 10%, rgba(255,255,255,.6), transparent),
+  radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,.7), transparent),
+  radial-gradient(1px 1px at 45% 60%, rgba(255,255,255,.5), transparent),
+  radial-gradient(1px 1px at 65% 75%, rgba(255,255,255,.7), transparent);
+}
+
+/* 카드 */
+.page { min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:24px 12px; color:var(--ink); font-family: system-ui,Pretendard,Inter,Arial; }
+.card { width:100%; max-width:420px; margin:auto; background:linear-gradient(180deg,#151834 0%, #0f1027 100%); border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,.35); padding:18px; position:relative; overflow:hidden; }
+.card hr{ border:0; border-top:1px solid rgba(255,255,255,.08); margin:16px 0; }
+
+/* 로고/타이틀 */
+.logo-wrap{ display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:4px; }
+.logo { width:88px; height:88px; object-fit:cover; border-radius:12px; background:#000; box-shadow:0 10px 24px rgba(0,0,0,.55); }
+.god-title{ color:#ffe8a8; font-weight:900; letter-spacing:1.5px; text-shadow: 0 0 12px rgba(244,200,74,.35); animation: blink 4.5s ease-in-out infinite; }
+@keyframes blink{ 0%,100%{opacity:1} 50%{opacity:.25} }
+
+/* 숫자 */
+.kv{ font-size:28px; font-weight:900; color:#ffe8a8; text-shadow:0 0 10px rgba(255,215,90,.35); margin:4px 0 2px; }
+.unit{ margin-left:6px; font-weight:900; letter-spacing:.6px; color:#ffe8a8; opacity:.9; }
+.kv .unit{ font-size:.6em; opacity:.85; vertical-align:baseline; }
+.stat .val .unit{ font-size:.55em; opacity:.85; }
+
+/* 폼/버튼 */
+.row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+label{ font-size:12px; opacity:.9; display:flex; flex-direction:column; gap:6px }
+input{ width:100%; height:32px; border-radius:8px; border:1px solid rgba(255,255,255,.12); background:#0c0e1b; color:var(--ink); padding:0 8px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:10px; font-weight:700; cursor:pointer; border:none; }
+.btn-primary{ background:linear-gradient(180deg,var(--violet),var(--violet-d)); color:white; }
+.btn-secondary{ background:linear-gradient(180deg,var(--orange),var(--orange-d)); color:black; }
+.btn.btn-xs{ height:30px; padding:0 10px; border-radius:8px; background:linear-gradient(180deg,var(--violet),var(--violet-d)); color:#fff; border:0; font-weight:700; }
+
+/* 메타/통계 */
+.meta{ font-size:12px; opacity:.85; }
+.stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat{ background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:10px; }
+.stat .label{ font-size:12px; opacity:.85; margin-bottom:6px; }
+.stat .val{ font-size:20px; font-weight:900; color:#ffe8a8; text-shadow:0 0 8px rgba(255,215,90,.25); }
+
+/* 복사 박스 */
+.codebox{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:rgba(255,255,255,.04); }
+.code-left{ display:flex; flex-direction:column; gap:2px; overflow:hidden; }
+.code-title{ font-size:12px; opacity:.85; }
+.code-value{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-weight:700; white-space:nowrap; overflow:auto; }
+.btn-ghost{ height:36px; padding:0 12px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,.25); color:#fff; cursor:pointer; }
+.btn-ghost:hover{ background:rgba(255,255,255,.08); }
+
+/* 로고 외곽 금색 링 */
+.logo-orbit{ position:relative; display:flex; flex-direction:column; align-items:center; }
+.logo-stack{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.logo-orbit .logo-ring{
+  position:absolute; z-index:1;
+  width:160px; height:160px;
+  top: calc(50% + 4px); left:50%; transform:translate(-50%,-50%);
+  border:2px solid rgba(255, 232, 168, 0.55);
+  border-radius:9999px;
+  box-shadow:0 0 10px rgba(255, 232, 168, 0.35), inset 0 0 8px rgba(255, 232, 168, 0.25);
+}
+
+/* SVG 링 (1mm=4px 하강 정렬) */
+.orbit-svg{ position:absolute; width:160px; height:160px; top: calc(50% + 4px); left:50%; transform:translate(-50%,-50%); pointer-events:none; }
+
+/* 진행 링: 밑(녹색) + 위(금색 경과) */
+.orbit-remaining{ fill:none; stroke:#31d97c; stroke-width:4; filter: drop-shadow(0 0 6px rgba(49,217,124,.6)); }
+.orbit-elapsed  { fill:none; stroke:#f4c84a; stroke-width:4; filter: drop-shadow(0 0 10px rgba(244,200,74,.55)); }
+
+/* 시계 점 */
+.logo-hand{ position:absolute; z-index:3; left:50%; top: calc(50% + 4px); transform-origin:center; pointer-events:none; width:0; height:0; }
+.hand-dot{ position:absolute; width:10px; height:10px; border-radius:50%; left:50%; top:50%; transform: translate(-50%, -84px); box-shadow:0 0 8px rgba(255,255,255,.5); }
+.hand-dot.dot-gold{ background:#ffe8a8; box-shadow:0 0 8px rgba(255,232,168,.8), 0 0 2px rgba(255,232,168,1); }
+
+/* 데스크탑에서도 폰 레이아웃 유지 */
+@media (min-width: 481px){
+  .page{ align-items:center; }
+}

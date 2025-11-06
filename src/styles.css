@@ -1,0 +1,29 @@
+﻿:root { --bg:#0b0f17; --card:#121826; --muted:#9aa4b2; --text:#e8eef8; --accent:#d4af37; }
+*{box-sizing:border-box} html,body,#root{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wrap{min-height:100%;display:grid;place-items:center;padding:24px}
+.splash{text-align:center;display:grid;gap:20px}
+.logo{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:0 auto;background:radial-gradient(circle at 30% 30%,#fff2,#0000),linear-gradient(145deg,#1f283a 0%,#0f1421 100%);border:1px solid #ffffff1a;box-shadow:0 10px 30px #0008;overflow:hidden;position:relative}
+.logo.small{width:36px;height:36px;margin:0}
+.logo img{width:70%;height:70%;object-fit:contain}
+.logoFallback{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:48px;color:var(--accent);pointer-events:none}
+.fadePulse{letter-spacing:2px;font-weight:800;margin:0;animation:fade 2s ease-in-out infinite}
+@keyframes fade{0%{opacity:1}50%{opacity:.15}100%{opacity:1}}
+.panel{width:min(680px,92vw);display:grid;gap:16px}
+.head{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.brandName{font-weight:700;letter-spacing:.5px}
+.counterCard{background:var(--card);border:1px solid #ffffff12;border-radius:16px;padding:22px;box-shadow:0 12px 30px #0007,inset 0 1px 0 #ffffff10;display:grid;justify-items:center;gap:8px}
+.label{color:var(--muted);font-size:12px;letter-spacing:2px}
+.value{font-size:clamp(36px,8vw,64px);font-weight:800;line-height:1.1}
+.unit{color:var(--accent);font-weight:700;margin-top:-4px}
+.btnRow{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.btn{background:linear-gradient(180deg,#1f2a40,#151b2b);color:var(--text);border:1px solid #ffffff22;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent}
+.foot{color:var(--muted);text-align:center;font-size:12px;margin-top:8px}
+.box{background:var(--card);border:1px solid #ffffff12;border-radius:12px;padding:14px}
+.row{display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center;margin:8px 0}
+.lbl{color:var(--muted);font-size:13px}
+.val{font-weight:600}
+.box input{width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff22;background:#0f1421;color:var(--text)}

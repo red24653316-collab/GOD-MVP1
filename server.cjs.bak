@@ -1,0 +1,86 @@
+const http = require("http");
+const url  = require("url");
+
+const members = new Map(); // code -> { coins, status, ts }
+
+const server = http.createServer(async (req, res) => {
+  // CORS
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") return res.end();
+
+  const { pathname } = url.parse(req.url);
+
+  if (pathname === "/") {
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+    return res.end("GOD-MVP API OK");
+  }
+
+  // === 회원 데이터 저장 ===
+  if (pathname === "/me" && req.method === "POST") {
+    let body = "";
+    req.on("data", (ch) => (body += ch));
+    req.on("end", () => {
+      try {
+        const { code, coins, status } = JSON.parse(body||"{}");
+        if (!code) throw new Error("code required");
+        members.set(code, { coins: Number(coins||0), status: status||"휴식중", ts: Date.now() });
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+      } catch (e) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok:false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  // === 관리자 대시보드 ===
+  if (pathname === "/admin") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    const rows = [...members.entries()]
+      .sort((a,b)=> b[1].ts - a[1].ts)
+      .map(([code, m],i)=>`<tr>
+        <td>${i+1}</td>
+        <td><code>${escapeHtml(code)}</code></td>
+        <td style="text-align:right">${m.coins.toFixed(8)} GOD</td>
+        <td>${m.status}</td>
+        <td>${new Date(m.ts).toLocaleString()}</td>
+      </tr>`).join("");
+    const html = `<!doctype html>
+<html><head><meta charset="utf-8"><title>GOD-MVP Admin</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial;padding:16px;background:#0b0f17;color:#e9f1ff}
+h1{margin:0 0 12px;font-size:20px}
+table{width:100%;border-collapse:collapse;background:#121528;border:1px solid #2a3055}
+th,td{padding:8px 10px;border-top:1px solid #252b4a}
+th{background:#171a33;text-align:left}
+code{color:#ffe8a8}
+.badge{padding:2px 6px;border-radius:6px;font-weight:700}
+.status-채굴중{background:#2c8f3a}
+.status-휴식중{background:#5a5a5a}
+small{opacity:.75}
+</style></head>
+<body>
+<h1>GOD-MVP 대시보드</h1>
+<small>총 회원: ${members.size} 명</small>
+<table>
+<thead><tr><th>#</th><th>회원코드</th><th style="text-align:right">코인수</th><th>상태</th><th>갱신시각</th></tr></thead>
+<tbody>${rows || '<tr><td colspan="5" style="text-align:center;opacity:.7">데이터 없음</td></tr>'}</tbody>
+</table>
+</body></html>`;
+    return res.end(html);
+  }
+
+  res.writeHead(404, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ ok:false, error:"not_found" }));
+});
+
+function escapeHtml(s=""){
+  return s.replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+}
+
+server.listen(4000, () => {
+  console.log("GOD-MVP API listening on http://127.0.0.1:4000/");
+});
